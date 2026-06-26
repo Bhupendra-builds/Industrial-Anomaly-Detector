@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+
+# Anomaly Detector runtime files
+Anomaly_Requirement_files/
+*.npy
+*.db
+
+# Streamlit
+.streamlit/
+
+# Jupyter / Colab artefacts
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
+Thumbs.db
