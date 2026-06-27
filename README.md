@@ -1,105 +1,166 @@
-# Industrial Surface Anomaly Detector
 
-Unsupervised defect detection using **PatchCore** + **WideResNet-50-2**.  
-No defect labels required — train only on *good* images.
+# Industrial Anomaly Detection
+
+#### *Build a smart visual inspection system using only normal images.*
+
+This application enables anyone—from engineers to shop-floor operators—to build a custom visual inspection system using only normal product images. Upload some good images & generate a Memory Bank -> inspect ypur new image instantly, also receive an anomaly prediction with heatmaps, segmentation masks, and an anomaly score through an intuitive Streamlit dashboard—no AI expertise or model retraining required.
+
+Powered by PatchCore (Anomalib) • PyTorch • Streamlit
+
 
 ---
 
-## Project Structure
 
+# Overview
+
+Traditional defect detection systems rely on large datasets containing both **normal** and **defective** images. In real manufacturing, defective samples are often rare, making such systems difficult to build and maintain.
+
+This project demonstrates a practical alternative using **unsupervised anomaly detection**. Instead of learning what defects look like, the system learns what a **normal product** looks like and identifies anything that deviates from it.
+
+The application allows users to create **product-specific memory banks** from normal images, perform anomaly detection on new images, and visualize detected defects through an easy-to-use web interface.
+
+---
+
+# What I Built
+
+This project is more than just running an anomaly detection model. I developed an end-to-end inspection application that includes:
+
+-  Custom Memory Bank generation from user-uploaded normal images
+-  PatchCore-based anomaly detection integrated into a web application
+-  Real-time anomaly score prediction
+-  Heatmap generation for defect localization
+-  Pixel-level segmentation masks
+-  Product-wise memory bank management for multiple inspection tasks
+-  Interactive Streamlit dashboard for a seamless user experience
+-  Deployment-ready architecture for local use and Hugging Face Spaces
+
+---
+
+#  How It Works
+
+```text
+Normal Images
+      │
+      ▼
+Generate Memory Bank(along with setting threshold)
+      │
+      ▼
+Store Product Features
+      │
+      ▼
+Upload Test Image
+      │
+      ▼
+Compare with Memory Bank
+      │
+      ▼
+Prediction + Anomaly Score + Heatmap + Segmentation Mask
 ```
+
+---
+
+# Key Features
+
+- ✅ Learns using only **normal images**
+- ✅ No model retraining for new products
+- ✅ Generate custom memory banks in minutes
+- ✅ Supports multiple product-specific memory banks
+- ✅ Interactive web dashboard built with Streamlit
+- ✅ Visual defect localization using heatmaps
+- ✅ Pixel-level segmentation masks
+- ✅ Configurable anomaly threshold
+- ✅ Fast and lightweight inference
+- ✅ Easy deployment on Hugging Face Spaces
+
+---
+
+# 📸 Demo
+
+> Add screenshots or GIFs here.
+
+| Dashboard | Inspection Result |
+|-----------|-------------------|
+| ![](assets/dashboard.png) | ![](assets/result.png) |
+
+---
+
+# Tech Stack
+
+| Category | Technology |
+|----------|------------|
+| Programming | Python |
+| Deep Learning | PyTorch |
+| Anomaly Detection | PatchCore (Anomalib) |
+| Web Interface | Streamlit |
+| Computer Vision | OpenCV, Pillow |
+| Data Processing | NumPy |
+| Visualization | Matplotlib |
+
+---
+
+# Project Structure
+
+```text
 Industrial-Anomaly-Detector/
 │
-├── app.py          ← Streamlit UI + layout
-├── patchcore.py    ← Backbone, feature extraction, inference, training
-├── database.py     ← SQLite read / write helpers
-├── analytics.py    ← Matplotlib chart renderers
-├── config.py       ← Central constants (paths, model params)
-├── utils.py        ← File-path helpers, threshold I/O
-│
-├── Anomaly_Requirement_files/
-│      inspection.db              ← auto-created on first run
-│      <category>_memory_bank.npy ← built from the Train panel
-│      <category>_threshold.json  ← saved after training
-│
-├── sample_images/  ← drop test images here (optional)
-├── assets/         ← static assets (optional)
-│
-├── requirements.txt
+├── Dashboard1.py              
+├── config.py
+├── patchcore.py
+├── analytics.py
+├── database.py
+├── utils.py
+├── requirements.txt    
 ├── README.md
-└── .gitignore
+│
+├── sample_images/
+├── Anomaly_Requirement_files/
+
 ```
 
----
-
-## Quickstart
-
-```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Launch the app
-streamlit run app.py
-```
 
 ---
 
-## Workflow
+# Usage
 
-### 1 — Train (build memory bank)
-1. Open the **🏋️ Train / Build Memory Bank** expander in the sidebar.
-2. Select a product category (`bottle`, `capsule`, `metal_nut`).
-3. Upload several **good / normal** images (10–50 recommended).
-4. Adjust the threshold percentile slider (default 90).
-5. Click **Build Memory Bank** — features are extracted and saved to
-   `Anomaly_Requirement_files/`.
+### 1️⃣ Create a Memory Bank
 
-> Training was originally done in Google Colab; the resulting `.npy` and
-> `.json` files can be dropped directly into `Anomaly_Requirement_files/`
-> without re-running training locally.
+- Create or select a product.
+- Upload multiple **normal images**.
+- Click **Generate Memory Bank**.
 
-### 2 — Inspect
-1. Select the matching product category.
-2. Upload a test image.
-3. Click **🔍 Run Inspection**.
-4. View the decision banner, anomaly score bar, and heatmap overlay.
+### 2️⃣ Inspect a Product
+
+- Select the desired memory bank.
+- Upload a test image.
+- View:
+  - Prediction (Normal / Anomaly)
+  - Anomaly Score
+  - Heatmap
+  - Segmentation Mask
 
 ---
 
-## Supported Categories
+# Output
 
-| Category   | MVTec class |
-|------------|-------------|
-| bottle     | bottle      |
-| capsule    | capsule     |
-| metal_nut  | metal_nut   |
+For every inspected image, the application provides:
 
-Add more by extending `CATEGORIES` in `config.py`.
-
----
-
-## How It Works
-
-1. **Feature extraction** — images pass through WideResNet-50-2; layer2 and
-   layer3 feature maps are concatenated to form 1 536-dim patch descriptors.
-2. **Coreset subsampling** — 10 % of training patches are kept to bound
-   memory and inference time.
-3. **Nearest-neighbour scoring** — at test time, each patch's distance to its
-   closest training patch is computed; the 95th percentile of the
-   Gaussian-smoothed distance map is the anomaly score.
-4. **Threshold** — calibrated as the Nth percentile of training-image scores
-   (configurable via the sidebar slider).
+- Original Image
+- Normal / Anomaly Prediction
+- Anomaly Score
+- Heatmap
+- Segmentation Mask
+- Defect Localization
 
 ---
 
-## Configuration
+# Applications
 
-All tuneable constants live in `config.py`:
+- Industrial Quality Inspection
+- Manufacturing Defect Detection
+- Surface Defect Inspection
+- PCB Inspection
+- Automated Visual Quality Assurance
+- AI-assisted Inspection Systems
 
-| Constant         | Default | Description                          |
-|------------------|---------|--------------------------------------|
-| `CORESET_RATIO`  | 0.10    | Fraction of patches kept             |
-| `MAX_BANK_SIZE`  | 50 000  | Hard cap on memory-bank vectors      |
-| `HEATMAP_SIGMA`  | 4       | Gaussian blur applied to distance map|
-| `SCORE_PERCENTILE`| 95     | Patch-distance percentile → score    |
-| `OVERLAY_ALPHA_*`| 0.55/0.45| Heatmap blend weights              |
+---
+
